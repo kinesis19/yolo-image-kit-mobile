@@ -19,6 +19,8 @@ public class UIManager : MonoBehaviour
     [Header("Buttons")]
     public Button saveButton;
     public Button openDirectoryButton;
+    public Button previousImageButton;
+    public Button nextImageButton;
     
     // 현재 열린 폴더의 이미지 파일 경로 리스트
     private List<string> imagePathsInFolder;
@@ -28,6 +30,9 @@ public class UIManager : MonoBehaviour
 
     void Start() {
         openDirectoryButton.onClick.AddListener(OnClick_OpenDirectory);
+        previousImageButton.onClick.AddListener(OnClick_PreviousImage);
+        nextImageButton.onClick.AddListener(OnClick_NextImage);
+        UpdateNavigationButtons();
     }
     
     public void OnClick_OpenDirectory() {
@@ -42,7 +47,31 @@ public class UIManager : MonoBehaviour
             loadButtonText: "Select"
         );
     }
+    
+    
+    public void OnClick_PreviousImage() {
+        if (imagePathsInFolder == null || imagePathsInFolder.Count == 0) return;
 
+        currentImageIndex--;
+        // ⏪ 인덱스가 0보다 작아지면 마지막 이미지로 순환함
+        if (currentImageIndex < 0) {
+            currentImageIndex = imagePathsInFolder.Count - 1;
+        }
+
+        LoadImageAtIndex(currentImageIndex);
+    }
+
+    public void OnClick_NextImage() {
+        if (imagePathsInFolder == null || imagePathsInFolder.Count == 0) return;
+
+        currentImageIndex++;
+        // ⏩ 인덱스가 리스트 범위를 벗어나면 첫 이미지로 순환함
+        if (currentImageIndex >= imagePathsInFolder.Count) {
+            currentImageIndex = 0;
+        }
+
+        LoadImageAtIndex(currentImageIndex);
+    }
     
     // 파일 브라우저에서 폴더가 성공적으로 선택되었을 때 실행되는 함수
     private void OnFolderSelected(string folderPath) {
@@ -79,6 +108,8 @@ public class UIManager : MonoBehaviour
             imageDisplayArea.texture = null; // 이미지 표시 영역 초기화
             fileNameText.text = "No images found in the selected folder.";
         }
+        
+        UpdateNavigationButtons();
     }
 
     // 지정된 인덱스의 이미지를 화면에 로드하는 함수
@@ -106,5 +137,12 @@ public class UIManager : MonoBehaviour
 
         // UI에 파일 이름 표시함
         fileNameText.text = FileBrowserHelpers.GetFilename(imagePath);
+    }
+    
+    private void UpdateNavigationButtons() {
+        // 이미지 파일이 1개 이하일 경우 버튼을 비활성화, 2개 이상일 때만 활성화함
+        bool enableButtons = (imagePathsInFolder != null && imagePathsInFolder.Count > 1);
+        previousImageButton.interactable = enableButtons;
+        nextImageButton.interactable = enableButtons;
     }
 }

@@ -4,6 +4,7 @@ using TMPro;
 using SimpleFileBrowser;
 using System.Collections.Generic;
 using System.Linq;
+using System.IO;
 
 public struct BoundingBoxData {
     public Rect rect;
@@ -42,7 +43,7 @@ public class UIManager : MonoBehaviour
     // 현재 보고 있는 이미지의 인덱스
     private int currentImageIndex = -1; 
     
-    private List<string> classNames = new List<string> { "KUBO", "KULS", "Eclipse" }; // 기본 클래스 목록
+    private List<string> initialClassNames = new List<string> { "KUBO", "KULS", "Eclipse"  }; // 기본 클래스 목록
     private int currentSelectedClassId = -1; // 현재 선택된 클래스 ID
     void Start() {
         openDirectoryButton.onClick.AddListener(OnClick_OpenDirectory);
@@ -59,20 +60,29 @@ public class UIManager : MonoBehaviour
         }
 
         // 클래스 이름 목록을 기반으로 UI 아이템 생성함
-        for (int i = 0; i < classNames.Count; i++) {
-            // 프리팹으로부터 새 클래스 아이템 게임 오브젝트 생성함
+        for (int i = 0; i < initialClassNames.Count; i++) {
             GameObject newItem = Instantiate(classItemPrefab, classScrollViewContent.transform);
-            
-            // ClassItemUI 스크립트를 가져와서 정보 설정함
             ClassItemUI itemUI = newItem.GetComponent<ClassItemUI>();
             if (itemUI != null) {
-                // ID, 이름, 그리고 'Select' 버튼 클릭 시 호출될 함수(OnClassSelected)를 넘겨줌
-                itemUI.Setup(i, classNames[i], OnClassSelected);
+                // 초기값 전달함
+                itemUI.Setup(i, initialClassNames[i], OnClassSelected);
             }
         }
         
         // 초기 선택 상태 업데이트 (아무것도 선택되지 않은 상태이이임)
         OnClassSelected(-1);
+    }
+    
+    // 현재 UI의 InputField들로부터 최신 클래스 이름 목록을 가져옴
+    private List<string> GetCurrentClassNamesFromUI() {
+        List<string> currentNames = new List<string>();
+        foreach (Transform child in classScrollViewContent.transform) {
+            TMP_InputField inputField = child.GetComponent<ClassItemUI>()?.classNameInput;
+            if (inputField != null) {
+                currentNames.Add(inputField.text);
+            }
+        }
+        return currentNames;
     }
     
     void OnClassSelected(int classId) {
@@ -266,8 +276,12 @@ public class UIManager : MonoBehaviour
         rectTransform.sizeDelta = boxData.rect.size;
 
         TextMeshProUGUI classNameText = boxObject.GetComponentInChildren<TextMeshProUGUI>();
-        if (classNameText != null && boxData.classId < classNames.Count) {
-            classNameText.text = classNames[boxData.classId];
+        if (classNameText != null) {
+            // 하드코딩된 리스트 대신, 현재 UI에서 직접 클래스 이름을 가져와 표시함
+            List<string> currentClassNames = GetCurrentClassNamesFromUI();
+            if (boxData.classId < currentClassNames.Count) {
+                classNameText.text = currentClassNames[boxData.classId];
+            }
         }
     }
     
@@ -286,35 +300,35 @@ public class UIManager : MonoBehaviour
     }
     
     public void OnClick_Save() {
-        if (currentImageIndex < 0) return;
+        if (currentImageIndex < 0 || string.IsNullOrEmpty(directoryPathText.text)) return;
+        
+        // classes.txt 파일 저장(labelimg와의 호환을 위함)
+        List<string> currentClassNames = GetCurrentClassNamesFromUI();
+        string classesFilePath = Path.Combine(directoryPathText.text, "classes.txt");
+        string classesFileContent = string.Join("\n", currentClassNames);
+        FileBrowserHelpers.WriteTextToFile(classesFilePath, classesFileContent);
+        Debug.Log($"classes.txt 저장/업데이트 완료: {classesFilePath}");
 
+        // 바운딩 박스 저장
         string imagePath = imagePathsInFolder[currentImageIndex];
-        // 이미지 파일 경로에서 확장자만 .txt로 변경하여 저장 경로를 만들도록 함.
-        string outputPath = System.IO.Path.ChangeExtension(imagePath, ".txt");
-
-        // YOLO 포맷으로 변환할 문자열 리스트
+        string outputPath = Path.ChangeExtension(imagePath, ".txt");
         List<string> yoloLines = new List<string>();
-
         float imageWidth = imageDisplayArea.texture.width;
         float imageHeight = imageDisplayArea.texture.height;
 
         foreach (var boxData in currentImageLabels) {
-            // UGUI의 중앙 기준 좌표를 YOLO의 좌상단 기준 좌표로 변환하고 정규화함
             float xCenter = (boxData.rect.x + imageWidth / 2) / imageWidth;
             float yCenter = (-boxData.rect.y + imageHeight / 2) / imageHeight;
             float width = boxData.rect.width / imageWidth;
             float height = boxData.rect.height / imageHeight;
 
-            // C#의 형식에 따라 소수점이 쉼표(,)로 저장되는 것을 방지힘
             yoloLines.Add(string.Format(System.Globalization.CultureInfo.InvariantCulture, 
                 "{0} {1:F6} {2:F6} {3:F6} {4:F6}", 
                 boxData.classId, xCenter, yCenter, width, height));
         }
 
-        // 변환된 모든 라인을 하나의 문자열로 합쳐서 파일에 업데이트함
         string fileContent = string.Join("\n", yoloLines);
         FileBrowserHelpers.WriteTextToFile(outputPath, fileContent);
-
         Debug.Log($"라벨 저장 완료: {outputPath}");
     }
     

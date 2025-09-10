@@ -169,6 +169,8 @@ public class UIManager : MonoBehaviour
 
     // 지정된 인덱스의 이미지를 화면에 로드하는 함수
     private void LoadImageAtIndex(int index) {
+
+        ClearAllBoxes();
         
         // early-return으로 바로 끝냄
         if (index < 0 || index >= imagePathsInFolder.Count) return;
@@ -192,6 +194,8 @@ public class UIManager : MonoBehaviour
 
         // UI에 파일 이름 표시함
         fileNameText.text = FileBrowserHelpers.GetFilename(imagePath);
+        
+        LoadLabelsForImage(imagePath);
     }
     
     private void UpdateNavigationButtons() {
@@ -266,4 +270,95 @@ public class UIManager : MonoBehaviour
             classNameText.text = classNames[boxData.classId];
         }
     }
+    
+    private void ClearAllBoxes() {
+        // 데이터 clear
+        currentImageLabels.Clear();
+
+        // 화면에 그려진 박스 UI 오브젝트들 삭제하기
+        // boxParent (yolo_target_img)의 자식들을 순회하며 삭제함
+        foreach (Transform child in boxParent) {
+            // DrawingBoxVisual은 삭제하면 안되므로 이름으로 구분함
+            if (child.name != "DrawingBoxVisual") {
+                Destroy(child.gameObject);
+            }
+        }
+    }
+    
+    public void OnClick_Save() {
+        if (currentImageIndex < 0) return;
+
+        string imagePath = imagePathsInFolder[currentImageIndex];
+        // 이미지 파일 경로에서 확장자만 .txt로 변경하여 저장 경로를 만들도록 함.
+        string outputPath = System.IO.Path.ChangeExtension(imagePath, ".txt");
+
+        // YOLO 포맷으로 변환할 문자열 리스트
+        List<string> yoloLines = new List<string>();
+
+        float imageWidth = imageDisplayArea.texture.width;
+        float imageHeight = imageDisplayArea.texture.height;
+
+        foreach (var boxData in currentImageLabels) {
+            // UGUI의 중앙 기준 좌표를 YOLO의 좌상단 기준 좌표로 변환하고 정규화함
+            float xCenter = (boxData.rect.x + imageWidth / 2) / imageWidth;
+            float yCenter = (-boxData.rect.y + imageHeight / 2) / imageHeight;
+            float width = boxData.rect.width / imageWidth;
+            float height = boxData.rect.height / imageHeight;
+
+            // C#의 형식에 따라 소수점이 쉼표(,)로 저장되는 것을 방지힘
+            yoloLines.Add(string.Format(System.Globalization.CultureInfo.InvariantCulture, 
+                "{0} {1:F6} {2:F6} {3:F6} {4:F6}", 
+                boxData.classId, xCenter, yCenter, width, height));
+        }
+
+        // 변환된 모든 라인을 하나의 문자열로 합쳐서 파일에 업데이트함
+        string fileContent = string.Join("\n", yoloLines);
+        FileBrowserHelpers.WriteTextToFile(outputPath, fileContent);
+
+        Debug.Log($"라벨 저장 완료: {outputPath}");
+    }
+    
+    private void LoadLabelsForImage(string imagePath) {
+        string labelPath = System.IO.Path.ChangeExtension(imagePath, ".txt");
+
+        // 라벨 파일이 존재하지 않으면 아무것도 하지 않음
+        if (!FileBrowserHelpers.FileExists(labelPath)) {
+            return;
+        }
+
+        string fileContent = FileBrowserHelpers.ReadTextFromFile(labelPath);
+        string[] lines = fileContent.Split(new[] { '\n' }, System.StringSplitOptions.RemoveEmptyEntries);
+
+        float imageWidth = imageDisplayArea.texture.width;
+        float imageHeight = imageDisplayArea.texture.height;
+
+        foreach (var line in lines) {
+            string[] parts = line.Split(' ');
+            if (parts.Length < 5) continue;
+
+            // YOLO 포맷을 BoundingBoxData로 역변환함
+            int classId = int.Parse(parts[0]);
+            float xCenter = float.Parse(parts[1], System.Globalization.CultureInfo.InvariantCulture);
+            float yCenter = float.Parse(parts[2], System.Globalization.CultureInfo.InvariantCulture);
+            float width = float.Parse(parts[3], System.Globalization.CultureInfo.InvariantCulture);
+            float height = float.Parse(parts[4], System.Globalization.CultureInfo.InvariantCulture);
+        
+            float rectWidth = width * imageWidth;
+            float rectHeight = height * imageHeight;
+            float rectCenterX = (xCenter * imageWidth) - (imageWidth / 2);
+            float rectCenterY = -(yCenter * imageHeight) + (imageHeight / 2);
+        
+            BoundingBoxData loadedBox = new BoundingBoxData {
+                rect = new Rect(new Vector2(rectCenterX, rectCenterY), new Vector2(rectWidth, rectHeight)),
+                classId = classId
+            };
+        
+            currentImageLabels.Add(loadedBox);
+            ShowSavedBox(loadedBox);
+        }
+        
+        Debug.Log($"{lines.Length}개의 라벨을 불러왔습니다: {labelPath}");
+    }
+
+
 }

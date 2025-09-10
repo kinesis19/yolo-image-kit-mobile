@@ -27,12 +27,53 @@ public class UIManager : MonoBehaviour
     
     // 현재 보고 있는 이미지의 인덱스
     private int currentImageIndex = -1; 
-
+    
+    private List<string> classNames = new List<string> { "KUBO", "KULS", "Eclipse" }; // 기본 클래스 목록
+    private int currentSelectedClassId = -1; // 현재 선택된 클래스 ID
     void Start() {
         openDirectoryButton.onClick.AddListener(OnClick_OpenDirectory);
         previousImageButton.onClick.AddListener(OnClick_PreviousImage);
         nextImageButton.onClick.AddListener(OnClick_NextImage);
         UpdateNavigationButtons();
+        GenerateClassListUI();
+    }
+    
+    void GenerateClassListUI() {
+        // 기존에 생성된 아이템이 있다면 모두 삭제함
+        foreach (Transform child in classScrollViewContent.transform) {
+            Destroy(child.gameObject);
+        }
+
+        // 클래스 이름 목록을 기반으로 UI 아이템 생성함
+        for (int i = 0; i < classNames.Count; i++) {
+            // 프리팹으로부터 새 클래스 아이템 게임 오브젝트 생성함
+            GameObject newItem = Instantiate(classItemPrefab, classScrollViewContent.transform);
+            
+            // ClassItemUI 스크립트를 가져와서 정보 설정함
+            ClassItemUI itemUI = newItem.GetComponent<ClassItemUI>();
+            if (itemUI != null) {
+                // ID, 이름, 그리고 'Select' 버튼 클릭 시 호출될 함수(OnClassSelected)를 넘겨줌
+                itemUI.Setup(i, classNames[i], OnClassSelected);
+            }
+        }
+        
+        // 초기 선택 상태 업데이트 (아무것도 선택되지 않은 상태이이임)
+        OnClassSelected(-1);
+    }
+    
+    void OnClassSelected(int classId) {
+        currentSelectedClassId = classId;
+        Debug.Log("Selected Class ID: " + currentSelectedClassId);
+
+        // 모든 클래스 아이템의 버튼 상태를 업데이트하여 시각적 피드백 제공함
+        foreach (Transform child in classScrollViewContent.transform) {
+            ClassItemUI itemUI = child.GetComponent<ClassItemUI>();
+            if (itemUI != null)
+            {
+                // 자신의 ID와 현재 선택된 ID가 같은지 확인하여 상태 변경함
+                itemUI.UpdateSelectionState(itemUI.GetInstanceID() == classId);
+            }
+        }
     }
     
     public void OnClick_OpenDirectory() {

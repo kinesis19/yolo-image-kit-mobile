@@ -478,6 +478,7 @@ GameObject:
   - component: {fileID: 4684423191135925889}
   - component: {fileID: 2148162425412515846}
   - component: {fileID: 6325239464325207238}
+  - component: {fileID: 7973998250925673847}
   m_Layer: 5
   m_Name: 'ClassItem_Prefab '
   m_TagString: Untagged
@@ -505,7 +506,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 1}
   m_AnchorMax: {x: 0.5, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 464, y: 100}
+  m_SizeDelta: {x: 460, y: 150}
   m_Pivot: {x: 0.5, y: 1}
 --- !u!222 &4684423191135925889
 CanvasRenderer:
@@ -528,7 +529,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.5471698, g: 0.5471698, b: 0.5471698, a: 1}
+  m_Color: {r: 0.49056602, g: 0.4828527, b: 0.4828527, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -560,6 +561,26 @@ MonoBehaviour:
   idText: {fileID: 8229606080232561580}
   classNameInput: {fileID: 4563864432293540636}
   selectButton: {fileID: 7709500685383782102}
+--- !u!114 &7973998250925673847
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6562143646877888603}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 306cc8c2b49d7114eaa3623786fc2126, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.LayoutElement
+  m_IgnoreLayout: 0
+  m_MinWidth: -1
+  m_MinHeight: -1
+  m_PreferredWidth: -1
+  m_PreferredHeight: 150
+  m_FlexibleWidth: -1
+  m_FlexibleHeight: -1
+  m_LayoutPriority: 1
 --- !u!1 &7434643283893815231
 GameObject:
   m_ObjectHideFlags: 0

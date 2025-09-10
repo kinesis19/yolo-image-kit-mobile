@@ -28,6 +28,8 @@ public class UIManager : MonoBehaviour
     public Button previousImageButton;
     public Button nextImageButton;
     public Button deleteBoxButton;
+    public Button addClassButton;
+    public Button deleteClassButton;
     
     [Header("Drawing")]
     public RectTransform drawingBoxVisual; // UI 준비 단계에서 만든 그리기용 UI
@@ -57,9 +59,40 @@ public class UIManager : MonoBehaviour
         nextImageButton.onClick.AddListener(OnClick_NextImage);
         deleteBoxButton.onClick.AddListener(OnClick_DeleteBox);
         
+        
+        addClassButton.onClick.AddListener(OnClick_AddClass);
+        deleteClassButton.onClick.AddListener(OnClick_DeleteClass);
+        
         UpdateNavigationButtons();
         GenerateClassListUI(initialClassNames);;
         deleteBoxButton.interactable = false;
+    }
+    
+    public void OnClick_AddClass()
+    {
+        // 현재 UI에 있는 클래스 이름들을 가져옴
+        List<string> currentClassNames = GetCurrentClassNamesFromUI();
+        
+        // 새 클래스를 목록에 추가함
+        currentClassNames.Add("New Class");
+        
+        // 변경된 목록으로 UI를 다시 생성함
+        GenerateClassListUI(currentClassNames);
+    }
+
+    public void OnClick_DeleteClass() {
+        List<string> currentClassNames = GetCurrentClassNamesFromUI();
+        // 목록에 클래스가 하나만 남았을 경우 삭제하지 않음.
+        if (currentClassNames.Count <= 1) {
+            Debug.LogWarning("최소 1개의 클래스는 유지해야 합니다.");
+            return;
+        }
+        
+        // 마지막 클래스를 목록에서 제거함
+        currentClassNames.RemoveAt(currentClassNames.Count - 1);
+        
+        // 변경된 목록으로 UI를 다시 생성함
+        GenerateClassListUI(currentClassNames);
     }
     
     public void OnClick_DeleteBox() {

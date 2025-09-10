@@ -9,19 +9,19 @@ public class ClassItemUI : MonoBehaviour {
     public Button selectButton;
 
     // 현재 아이템의 클래스 ID와 UIManager의 선택 함수를 저장할 변수
-    private int classId;
+    public int ClassId { get; private set; }
     private Action<int> onSelectCallback;
 
     void Start() {
         // 선택 버튼이 클릭되면 등록된 콜백 함수를 호출
         selectButton.onClick.AddListener(() => {
-            onSelectCallback?.Invoke(classId);
+            onSelectCallback?.Invoke(ClassId);
         });
     }
 
     // UIManager가 이 함수를 호출하여 각 아이템을 설정함
     public void Setup(int id, string name, Action<int> onSelect) {
-        this.classId = id;
+        this.ClassId = id;
         this.onSelectCallback = onSelect;
 
         idText.text = "ID: " + id;

@@ -5,6 +5,11 @@ using SimpleFileBrowser;
 using System.Collections.Generic;
 using System.Linq;
 
+public struct BoundingBoxData {
+    public Rect rect;
+    public int classId;
+}
+
 public class UIManager : MonoBehaviour
 {
     [Header("Image Display")]
@@ -21,6 +26,15 @@ public class UIManager : MonoBehaviour
     public Button openDirectoryButton;
     public Button previousImageButton;
     public Button nextImageButton;
+    
+    [Header("Drawing")]
+    public RectTransform drawingBoxVisual; // UI 준비 단계에서 만든 그리기용 UI
+    public GameObject savedBoxPrefab; // UI 준비 단계에서 만든 저장된 box prefabs
+    public RectTransform boxParent; // 저장된 박스들이 생성될 부모 (yolo_target_img의 RectTransform)
+    
+    private List<BoundingBoxData> currentImageLabels = new List<BoundingBoxData>(); // 현재 이미지의 라벨 데이터
+    private Vector2 startDragPosition; // 드래그 시작 위치 (로컬 좌표)
+    private bool isDrawing = false; // 현재 드래그 중인지 여부
     
     // 현재 열린 폴더의 이미지 파일 경로 리스트
     private List<string> imagePathsInFolder;
@@ -71,7 +85,7 @@ public class UIManager : MonoBehaviour
             if (itemUI != null)
             {
                 // 자신의 ID와 현재 선택된 ID가 같은지 확인하여 상태 변경함
-                itemUI.UpdateSelectionState(itemUI.GetInstanceID() == classId);
+                itemUI.UpdateSelectionState(itemUI.ClassId == classId);
             }
         }
     }
@@ -185,5 +199,71 @@ public class UIManager : MonoBehaviour
         bool enableButtons = (imagePathsInFolder != null && imagePathsInFolder.Count > 1);
         previousImageButton.interactable = enableButtons;
         nextImageButton.interactable = enableButtons;
+    }
+    
+    
+    // 그리기 시작 (DrawingHandler가 호출)
+    public void StartDrawing(Vector2 screenPosition) {
+        if (currentSelectedClassId < 0) {
+            Debug.LogWarning("라벨링할 클래스를 먼저 선택합니다.");
+            return;
+        }
+
+        isDrawing = true;
+        drawingBoxVisual.gameObject.SetActive(true);
+
+        RectTransformUtility.ScreenPointToLocalPointInRectangle(boxParent, screenPosition, null, out startDragPosition);
+        
+        drawingBoxVisual.localPosition = startDragPosition;
+        drawingBoxVisual.sizeDelta = Vector2.zero;
+    }
+
+    // 그리는 중 (DrawingHandler가 호출)
+    public void UpdateDrawing(Vector2 screenPosition) {
+        if (!isDrawing) return;
+
+        Vector2 currentLocalPosition;
+        RectTransformUtility.ScreenPointToLocalPointInRectangle(boxParent, screenPosition, null, out currentLocalPosition);
+        
+        Vector2 halfSize = (currentLocalPosition - startDragPosition) * 0.5f;
+        Vector2 center = startDragPosition + halfSize;
+        
+        drawingBoxVisual.localPosition = center;
+        drawingBoxVisual.sizeDelta = new Vector2(Mathf.Abs(halfSize.x * 2), Mathf.Abs(halfSize.y * 2));
+    }
+
+    // 그리기 완료 (DrawingHandler가 호출)
+    public void FinishDrawing(Vector2 screenPosition) {
+        if (!isDrawing) return;
+
+        isDrawing = false;
+        drawingBoxVisual.gameObject.SetActive(false);
+
+        Rect finalRect = new Rect(drawingBoxVisual.localPosition, drawingBoxVisual.sizeDelta);
+        if (finalRect.width < 10 || finalRect.height < 10) return;
+
+        BoundingBoxData newBox = new BoundingBoxData {
+            rect = finalRect,
+            classId = currentSelectedClassId
+        };
+        currentImageLabels.Add(newBox);
+        
+        Debug.Log($"박스 저장됨: ClassID={newBox.classId}, Rect={newBox.rect}");
+        
+        ShowSavedBox(newBox);
+    }
+
+    // 저장된 박스 UI를 화면에 생성함
+    private void ShowSavedBox(BoundingBoxData boxData) {
+        GameObject boxObject = Instantiate(savedBoxPrefab, boxParent);
+        RectTransform rectTransform = boxObject.GetComponent<RectTransform>();
+        
+        rectTransform.localPosition = boxData.rect.position;
+        rectTransform.sizeDelta = boxData.rect.size;
+
+        TextMeshProUGUI classNameText = boxObject.GetComponentInChildren<TextMeshProUGUI>();
+        if (classNameText != null && boxData.classId < classNames.Count) {
+            classNameText.text = classNames[boxData.classId];
+        }
     }
 }

@@ -27,6 +27,7 @@ public class UIManager : MonoBehaviour
     public Button openDirectoryButton;
     public Button previousImageButton;
     public Button nextImageButton;
+    public Button deleteBoxButton;
     
     [Header("Drawing")]
     public RectTransform drawingBoxVisual; // UI 준비 단계에서 만든 그리기용 UI
@@ -45,32 +46,62 @@ public class UIManager : MonoBehaviour
     
     private List<string> initialClassNames = new List<string> { "KUBO", "KULS", "Eclipse"  }; // 기본 클래스 목록
     private int currentSelectedClassId = -1; // 현재 선택된 클래스 ID
+    
+    // 박스 삭제 기능을 위한 변수
+    private SavedBoxUI currentlySelectedBox;
+    
+    
     void Start() {
         openDirectoryButton.onClick.AddListener(OnClick_OpenDirectory);
         previousImageButton.onClick.AddListener(OnClick_PreviousImage);
         nextImageButton.onClick.AddListener(OnClick_NextImage);
+        deleteBoxButton.onClick.AddListener(OnClick_DeleteBox);
+        
         UpdateNavigationButtons();
-        GenerateClassListUI();
+        GenerateClassListUI(initialClassNames);;
+        deleteBoxButton.interactable = false;
     }
     
-    void GenerateClassListUI() {
-        // 기존에 생성된 아이템이 있다면 모두 삭제함
+    public void OnClick_DeleteBox() {
+        if (currentlySelectedBox == null) return;
+
+        currentImageLabels.Remove(currentlySelectedBox.BoxData);
+        Destroy(currentlySelectedBox.gameObject);
+        currentlySelectedBox = null;
+        deleteBoxButton.interactable = false; // 삭제 후 비활성화함
+        Debug.Log("박스가 삭제되었습니다.");
+    }
+   
+    
+    void GenerateClassListUI(List<string> classNames) {
         foreach (Transform child in classScrollViewContent.transform) {
             Destroy(child.gameObject);
         }
 
-        // 클래스 이름 목록을 기반으로 UI 아이템 생성함
-        for (int i = 0; i < initialClassNames.Count; i++) {
+        for (int i = 0; i < classNames.Count; i++) {
             GameObject newItem = Instantiate(classItemPrefab, classScrollViewContent.transform);
             ClassItemUI itemUI = newItem.GetComponent<ClassItemUI>();
+            
             if (itemUI != null) {
-                // 초기값 전달함
-                itemUI.Setup(i, initialClassNames[i], OnClassSelected);
+                itemUI.Setup(i, classNames[i], OnClassSelected);
             }
         }
         
-        // 초기 선택 상태 업데이트 (아무것도 선택되지 않은 상태이이임)
         OnClassSelected(-1);
+    }
+    
+    public void OnBoxSelected(SavedBoxUI selectedBox) {
+        // 이전에 선택된 박스가 있었다면, 선택 해제 상태로 변경함
+        if (currentlySelectedBox != null) {
+            currentlySelectedBox.SetSelectionState(false);
+        }
+
+        // 새로 선택된 박스를 저장하고, 선택 상태로 변경함
+        currentlySelectedBox = selectedBox;
+        currentlySelectedBox.SetSelectionState(true);
+        
+        deleteBoxButton.interactable = true;
+        Debug.Log("박스 선택됨: ClassID=" + selectedBox.BoxData.classId);
     }
     
     // 현재 UI의 InputField들로부터 최신 클래스 이름 목록을 가져옴
@@ -141,20 +172,27 @@ public class UIManager : MonoBehaviour
     // 파일 브라우저에서 폴더가 성공적으로 선택되었을 때 실행되는 함수
     private void OnFolderSelected(string folderPath) {
         Debug.Log("선택된 폴더: " + folderPath);
-        directoryPathText.text = folderPath; // UI에 폴더 경로 표시
+        directoryPathText.text = folderPath;
 
-        // 기존 이미지 리스트를 초기화
-        imagePathsInFolder = new List<string>();
-
-        // 호환성을 위해 FileBrowserHelpers를 사용하여 폴더 내 파일/폴더 목록을 가져옴
+        // classes.txt 로딩 로직
+        string classesFilePath = Path.Combine(folderPath, "classes.txt");
+        List<string> classNamesFromFile = new List<string>();
         
+        if (FileBrowserHelpers.FileExists(classesFilePath)) {
+            string content = FileBrowserHelpers.ReadTextFromFile(classesFilePath);
+            classNamesFromFile.AddRange(content.Split(new[] { '\n' }, System.StringSplitOptions.RemoveEmptyEntries));
+            Debug.Log($"{classNamesFromFile.Count}개의 클래스를 classes.txt에서 불러왔습니다.");
+            GenerateClassListUI(classNamesFromFile);
+        } else {
+            // 파일이 없으면 기본 클래스 목록으로 UI 생성함
+            GenerateClassListUI(initialClassNames);
+        }
+        
+        imagePathsInFolder = new List<string>();
         var entries = FileBrowserHelpers.GetEntriesInDirectory(folderPath, false);
-
-        // 이미지 확장자 목록 정의
         var imageExtensions = new List<string> { ".jpg", ".jpeg", ".png" };
-
+        
         foreach (var entry in entries) {
-            // 디렉토리가 아니고, 이미지 확장자를 포함하는 파일만 리스트에 추가함
             if (!entry.IsDirectory) {
                 string extension = FileBrowserHelpers.GetFilename(entry.Path).ToLower();
                 if (imageExtensions.Any(ext => extension.EndsWith(ext))) {
@@ -162,19 +200,19 @@ public class UIManager : MonoBehaviour
                 }
             }
         }
-
-        // 폴더에 이미지가 있는지 확인함
+        
         if (imagePathsInFolder.Count > 0) {
-            // 첫 번째 이미지를 로드함
             currentImageIndex = 0;
             LoadImageAtIndex(currentImageIndex);
         } else {
             Debug.LogWarning("해당 폴더에 이미지 파일이 없습니다.");
-            imageDisplayArea.texture = null; // 이미지 표시 영역 초기화
+            currentImageIndex = -1;
+            imageDisplayArea.texture = null;
             fileNameText.text = "No images found in the selected folder.";
         }
         
         UpdateNavigationButtons();
+        
     }
 
     // 지정된 인덱스의 이미지를 화면에 로드하는 함수
@@ -268,16 +306,21 @@ public class UIManager : MonoBehaviour
     }
 
     // 저장된 박스 UI를 화면에 생성함
-    private void ShowSavedBox(BoundingBoxData boxData) {
+    private void ShowSavedBox(BoundingBoxData boxData)
+    {
         GameObject boxObject = Instantiate(savedBoxPrefab, boxParent);
-        RectTransform rectTransform = boxObject.GetComponent<RectTransform>();
         
+        // SavedBoxUI 스크립트 설정
+        SavedBoxUI boxUI = boxObject.GetComponent<SavedBoxUI>();
+        boxUI.Setup(boxData, this);
+        boxUI.SetSelectionState(false); // 초기 상태는 선택 안됨
+        
+        RectTransform rectTransform = boxObject.GetComponent<RectTransform>();
         rectTransform.localPosition = boxData.rect.position;
         rectTransform.sizeDelta = boxData.rect.size;
-
         TextMeshProUGUI classNameText = boxObject.GetComponentInChildren<TextMeshProUGUI>();
+        
         if (classNameText != null) {
-            // 하드코딩된 리스트 대신, 현재 UI에서 직접 클래스 이름을 가져와 표시함
             List<string> currentClassNames = GetCurrentClassNamesFromUI();
             if (boxData.classId < currentClassNames.Count) {
                 classNameText.text = currentClassNames[boxData.classId];
@@ -288,6 +331,8 @@ public class UIManager : MonoBehaviour
     private void ClearAllBoxes() {
         // 데이터 clear
         currentImageLabels.Clear();
+        currentlySelectedBox = null;
+        deleteBoxButton.interactable = false;   
 
         // 화면에 그려진 박스 UI 오브젝트들 삭제하기
         // boxParent (yolo_target_img)의 자식들을 순회하며 삭제함

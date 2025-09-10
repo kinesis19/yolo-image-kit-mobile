@@ -1,19 +1,110 @@
 using UnityEngine;
 using UnityEngine.UI;
-using TMPro; 
+using TMPro;
+using SimpleFileBrowser;
+using System.Collections.Generic;
+using System.Linq;
 
 public class UIManager : MonoBehaviour
 {
-     [Header("Image Display")]
+    [Header("Image Display")]
     public RawImage imageDisplayArea;
     public TextMeshProUGUI fileNameText;
     public TextMeshProUGUI directoryPathText;
 
     [Header("Class List")]
-    public GameObject classScrollViewContent; // 클래스 아이템이 추가될 영역
-    public GameObject classItemPrefab;      // 클래스 아이템 프리팹
+    public GameObject classScrollViewContent;
+    public GameObject classItemPrefab;
 
     [Header("Buttons")]
     public Button saveButton;
     public Button openDirectoryButton;
+    
+    // 현재 열린 폴더의 이미지 파일 경로 리스트
+    private List<string> imagePathsInFolder;
+    
+    // 현재 보고 있는 이미지의 인덱스
+    private int currentImageIndex = -1; 
+
+    void Start() {
+        openDirectoryButton.onClick.AddListener(OnClick_OpenDirectory);
+    }
+    
+    public void OnClick_OpenDirectory() {
+        // 파일 브라우저를 '폴더 선택' 모드로 여는 기능
+        FileBrowser.ShowLoadDialog(
+            onSuccess: (paths) => { OnFolderSelected(paths[0]); }, // 성공 시의 콜백 함수
+            onCancel: () => { Debug.Log("폴더 선택이 취소되었습니다."); },   // 취소 시의 콜백 함수
+            pickMode: FileBrowser.PickMode.Folders, // 파일이 아닌 폴더를 선택하도록 설정
+            allowMultiSelection: false,
+            initialPath: null,
+            title: "Select Image Folder",
+            loadButtonText: "Select"
+        );
+    }
+
+    
+    // 파일 브라우저에서 폴더가 성공적으로 선택되었을 때 실행되는 함수
+    private void OnFolderSelected(string folderPath) {
+        Debug.Log("선택된 폴더: " + folderPath);
+        directoryPathText.text = folderPath; // UI에 폴더 경로 표시
+
+        // 기존 이미지 리스트를 초기화
+        imagePathsInFolder = new List<string>();
+
+        // 호환성을 위해 FileBrowserHelpers를 사용하여 폴더 내 파일/폴더 목록을 가져옴
+        
+        var entries = FileBrowserHelpers.GetEntriesInDirectory(folderPath, false);
+
+        // 이미지 확장자 목록 정의
+        var imageExtensions = new List<string> { ".jpg", ".jpeg", ".png" };
+
+        foreach (var entry in entries) {
+            // 디렉토리가 아니고, 이미지 확장자를 포함하는 파일만 리스트에 추가함
+            if (!entry.IsDirectory) {
+                string extension = FileBrowserHelpers.GetFilename(entry.Path).ToLower();
+                if (imageExtensions.Any(ext => extension.EndsWith(ext))) {
+                    imagePathsInFolder.Add(entry.Path);
+                }
+            }
+        }
+
+        // 폴더에 이미지가 있는지 확인함
+        if (imagePathsInFolder.Count > 0) {
+            // 첫 번째 이미지를 로드함
+            currentImageIndex = 0;
+            LoadImageAtIndex(currentImageIndex);
+        } else {
+            Debug.LogWarning("해당 폴더에 이미지 파일이 없습니다.");
+            imageDisplayArea.texture = null; // 이미지 표시 영역 초기화
+            fileNameText.text = "No images found in the selected folder.";
+        }
+    }
+
+    // 지정된 인덱스의 이미지를 화면에 로드하는 함수
+    private void LoadImageAtIndex(int index) {
+        
+        // early-return으로 바로 끝냄
+        if (index < 0 || index >= imagePathsInFolder.Count) return;
+
+        string imagePath = imagePathsInFolder[index];
+
+        // FileBrowserHelpers를 사용해 파일을 byte 배열로 읽어옴 (Android 10+ 호환)
+        byte[] imageData = FileBrowserHelpers.ReadBytesFromFile(imagePath);
+        
+        if (imageData == null || imageData.Length == 0) {
+            Debug.LogError("이미지 데이터를 읽어올 수 없습니다: " + imagePath);
+            return;
+        }
+
+        // Texture2D 객체를 생성하고 이미지 데이터를 로드함
+        Texture2D texture = new Texture2D(2, 2);
+        texture.LoadImage(imageData); // 이미지 크기에 맞게 텍스처 크기를 자동으로 조절함
+
+        // RawImage 컴포넌트의 texture에 생성된 텍스처를 할당함
+        imageDisplayArea.texture = texture;
+
+        // UI에 파일 이름 표시함
+        fileNameText.text = FileBrowserHelpers.GetFilename(imagePath);
+    }
 }

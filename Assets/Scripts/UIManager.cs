@@ -46,6 +46,7 @@ public class UIManager : MonoBehaviour
     // 현재 보고 있는 이미지의 인덱스
     private int currentImageIndex = -1; 
     
+    private List<string> activeClassNames = new List<string>(); 
     private List<string> initialClassNames = new List<string> { "KUBO", "KULS", "Eclipse"  }; // 기본 클래스 목록
     private int currentSelectedClassId = -1; // 현재 선택된 클래스 ID
     
@@ -57,24 +58,48 @@ public class UIManager : MonoBehaviour
         openDirectoryButton.onClick.AddListener(OnClick_OpenDirectory);
         previousImageButton.onClick.AddListener(OnClick_PreviousImage);
         nextImageButton.onClick.AddListener(OnClick_NextImage);
+        saveButton.onClick.AddListener(OnClick_Save);
         deleteBoxButton.onClick.AddListener(OnClick_DeleteBox);
-        
-        
         addClassButton.onClick.AddListener(OnClick_AddClass);
         deleteClassButton.onClick.AddListener(OnClick_DeleteClass);
-        
+
         UpdateNavigationButtons();
-        GenerateClassListUI(initialClassNames);;
         deleteBoxButton.interactable = false;
-        
+
 #if UNITY_ANDROID
         RequestStoragePermission();
 #endif
+
+        Debug.Log("--- UIManager Start() 실행 ---");
+        string savedClasses = PlayerPrefs.GetString("SavedClasses", null);
+
+        if (!string.IsNullOrEmpty(savedClasses)) {
+            // PlayerPrefs에 저장된 내용으로 마스터 리스트를 채움
+            activeClassNames = new List<string>(savedClasses.Split('|'));
+            Debug.Log($"PlayerPrefs에서 {activeClassNames.Count}개의 클래스를 불러왔습니다.");
+        } else {
+            // 저장된 내용이 없으면 기본값으로 마스터 리스트를 채움
+            activeClassNames = new List<string>(initialClassNames);
+            Debug.LogWarning("저장된 클래스가 없어 기본값으로 시작합니다.");
+        }
+        
+        // 마스터 리스트를 기반으로 UI를 생성함
+        SyncUIToActiveClasses();
+        
+    }
+    
+    void Update() {
+        // 안드로이드 플랫폼에서 뒤로가기 버튼(Escape 키로 매핑됨)을 눌렀을 때
+        if (Application.platform == RuntimePlatform.Android) {
+            if (Input.GetKeyDown(KeyCode.Escape)) {
+                Application.Quit();
+            }
+        }
     }
     
 #if UNITY_ANDROID
     private void RequestStoragePermission() {
-        // CheckPermission()은 bool 값을 반환합니다. true이면 권한이 이미 있는 것임
+        // CheckPermission()은 bool 값을 반환. true이면 권한이 이미 있는 것임
         if (SimpleFileBrowser.FileBrowser.CheckPermission()) {
             Debug.Log("저장소 권한이 이미 부여되어 있습니다.");
             return;
@@ -92,31 +117,116 @@ public class UIManager : MonoBehaviour
     }
 #endif
     
-    public void OnClick_AddClass()
-    {
-        // 현재 UI에 있는 클래스 이름들을 가져옴
-        List<string> currentClassNames = GetCurrentClassNamesFromUI();
+    private void OnApplicationPause(bool pauseStatus) {
+        if (pauseStatus) {
+            Debug.Log("앱이 일시정지되어 PlayerPrefs를 저장합니다.");
+            // UI의 최신 수정사항을 마스터 리스트에 먼저 반영함
+            SyncActiveClassesWithUI(); 
+            
+            // 마스터 리스트를 PlayerPrefs에 저장함
+            SaveActiveClassesToPrefs();
+        }
+    }
+    
+    void SyncUIToActiveClasses() {
+        // 기존 UI 아이템 삭제
+        foreach (Transform child in classScrollViewContent.transform) {
+            Destroy(child.gameObject);
+        }
         
-        // 새 클래스를 목록에 추가함
-        currentClassNames.Add("New Class");
+        // 마스터 리스트 기반으로 UI 아이템 다시 생성함
+        for (int i = 0; i < activeClassNames.Count; i++) {
+            GameObject newItem = Instantiate(classItemPrefab, classScrollViewContent.transform);
+            ClassItemUI itemUI = newItem.GetComponent<ClassItemUI>();
+            
+            if (itemUI != null) {
+                itemUI.Setup(i, activeClassNames[i], OnClassSelected);
+            }
+        }
         
-        // 변경된 목록으로 UI를 다시 생성함
-        GenerateClassListUI(currentClassNames);
+        // 선택 상태가 있었다면 유지
+        OnClassSelected(currentSelectedClassId);
+    }
+    
+    private void SaveActiveClassesToPrefs() {
+        string classesString = string.Join("|", activeClassNames);
+        PlayerPrefs.SetString("SavedClasses", classesString);
+        PlayerPrefs.Save();
+        Debug.Log($"PlayerPrefs에 클래스 저장 완료: {classesString}");
+    }
+    
+    private void SaveClassesToTxtFile() {
+        string currentDirectory = directoryPathText.text;
+        string filename = "classes.txt";
+
+        // 덮어쓰기 로직 호출
+        FindAndDeleteFileInDirectory(currentDirectory, filename);
+
+        string createdClassesPath = FileBrowserHelpers.CreateFileInDirectory(currentDirectory, filename);
+        if (createdClassesPath != null) {
+            string classesFileContent = string.Join("\n", activeClassNames);
+            FileBrowserHelpers.WriteTextToFile(createdClassesPath, classesFileContent);
+            Debug.Log($"classes.txt 저장/업데이트 완료: {createdClassesPath}");
+        } else {
+            Debug.LogError("classes.txt 파일을 생성할 수 없습니다.");
+        }
+    }
+    
+    private void SaveYoloLabelsToTxtFile() {
+        string currentDirectory = directoryPathText.text;
+        string imagePath = imagePathsInFolder[currentImageIndex];
+        string imageFileName = FileBrowserHelpers.GetFilename(imagePath);
+        string yoloFileName = Path.GetFileNameWithoutExtension(imageFileName) + ".txt";
+        
+        // 덮어쓰기 로직 호출
+        FindAndDeleteFileInDirectory(currentDirectory, yoloFileName);
+        
+        string createdOutputPath = FileBrowserHelpers.CreateFileInDirectory(currentDirectory, yoloFileName);
+        if (createdOutputPath != null) {
+            List<string> yoloLines = new List<string>();
+            float imageWidth = imageDisplayArea.texture.width;
+            float imageHeight = imageDisplayArea.texture.height;
+
+            foreach (var boxData in currentImageLabels) {
+                float xCenter = (boxData.rect.x + imageWidth / 2) / imageWidth;
+                float yCenter = (-boxData.rect.y + imageHeight / 2) / imageHeight;
+                float width = boxData.rect.width / imageWidth;
+                float height = boxData.rect.height / imageHeight;
+
+                yoloLines.Add(string.Format(System.Globalization.CultureInfo.InvariantCulture,
+                    "{0} {1:F6} {2:F6} {3:F6} {4:F6}",
+                    boxData.classId, xCenter, yCenter, width, height));
+            }
+
+            string fileContent = string.Join("\n", yoloLines);
+            FileBrowserHelpers.WriteTextToFile(createdOutputPath, fileContent);
+            Debug.Log($"라벨 저장 완료: {createdOutputPath}");
+        } else {
+            Debug.LogError($"{yoloFileName} 파일을 생성할 수 없습니다.");
+        }
+    }
+    
+    private void SyncActiveClassesWithUI() {
+        activeClassNames.Clear();
+        foreach (Transform child in classScrollViewContent.transform) {
+            TMP_InputField inputField = child.GetComponent<ClassItemUI>()?.classNameInput;
+            if (inputField != null) {
+                activeClassNames.Add(inputField.text);
+            }
+        }
+    }
+    
+    public void OnClick_AddClass() {
+        SyncActiveClassesWithUI();
+        activeClassNames.Add("New Class");
+        SyncUIToActiveClasses();
     }
 
     public void OnClick_DeleteClass() {
-        List<string> currentClassNames = GetCurrentClassNamesFromUI();
-        // 목록에 클래스가 하나만 남았을 경우 삭제하지 않음.
-        if (currentClassNames.Count <= 1) {
-            Debug.LogWarning("최소 1개의 클래스는 유지해야 합니다.");
-            return;
-        }
-        
-        // 마지막 클래스를 목록에서 제거함
-        currentClassNames.RemoveAt(currentClassNames.Count - 1);
-        
-        // 변경된 목록으로 UI를 다시 생성함
-        GenerateClassListUI(currentClassNames);
+        SyncActiveClassesWithUI();
+        if (activeClassNames.Count <= 1) return;
+        activeClassNames.RemoveAt(activeClassNames.Count - 1);
+        SyncUIToActiveClasses();
     }
     
     public void OnClick_DeleteBox() {
@@ -130,22 +240,22 @@ public class UIManager : MonoBehaviour
     }
    
     
-    void GenerateClassListUI(List<string> classNames) {
-        foreach (Transform child in classScrollViewContent.transform) {
-            Destroy(child.gameObject);
-        }
-
-        for (int i = 0; i < classNames.Count; i++) {
-            GameObject newItem = Instantiate(classItemPrefab, classScrollViewContent.transform);
-            ClassItemUI itemUI = newItem.GetComponent<ClassItemUI>();
-            
-            if (itemUI != null) {
-                itemUI.Setup(i, classNames[i], OnClassSelected);
-            }
-        }
-        
-        OnClassSelected(-1);
-    }
+    // void GenerateClassListUI(List<string> classNames) {
+    //     foreach (Transform child in classScrollViewContent.transform) {
+    //         Destroy(child.gameObject);
+    //     }
+    //
+    //     for (int i = 0; i < classNames.Count; i++) {
+    //         GameObject newItem = Instantiate(classItemPrefab, classScrollViewContent.transform);
+    //         ClassItemUI itemUI = newItem.GetComponent<ClassItemUI>();
+    //         
+    //         if (itemUI != null) {
+    //             itemUI.Setup(i, classNames[i], OnClassSelected);
+    //         }
+    //     }
+    //     
+    //     OnClassSelected(-1);
+    // }
     
     public void OnBoxSelected(SavedBoxUI selectedBox) {
         // 이전에 선택된 박스가 있었다면, 선택 해제 상태로 변경함
@@ -206,7 +316,7 @@ public class UIManager : MonoBehaviour
         if (imagePathsInFolder == null || imagePathsInFolder.Count == 0) return;
 
         currentImageIndex--;
-        // ⏪ 인덱스가 0보다 작아지면 마지막 이미지로 순환함
+        // 인덱스가 0보다 작아지면 마지막 이미지로 순환함
         if (currentImageIndex < 0) {
             currentImageIndex = imagePathsInFolder.Count - 1;
         }
@@ -218,7 +328,7 @@ public class UIManager : MonoBehaviour
         if (imagePathsInFolder == null || imagePathsInFolder.Count == 0) return;
 
         currentImageIndex++;
-        // ⏩ 인덱스가 리스트 범위를 벗어나면 첫 이미지로 순환함
+        // 인덱스가 리스트 범위를 벗어나면 첫 이미지로 순환함
         if (currentImageIndex >= imagePathsInFolder.Count) {
             currentImageIndex = 0;
         }
@@ -226,39 +336,42 @@ public class UIManager : MonoBehaviour
         LoadImageAtIndex(currentImageIndex);
     }
     
-    // 파일 브라우저에서 폴더가 성공적으로 선택되었을 때 실행되는 함수
+    
     private void OnFolderSelected(string folderPath) {
         Debug.Log("선택된 폴더: " + folderPath);
         directoryPathText.text = folderPath;
-
-        // classes.txt 로딩 로직
-        string classesFilePath = Path.Combine(folderPath, "classes.txt");
-        List<string> classNamesFromFile = new List<string>();
-        
-        if (FileBrowserHelpers.FileExists(classesFilePath)) {
-            string content = FileBrowserHelpers.ReadTextFromFile(classesFilePath);
-            classNamesFromFile.AddRange(content.Split(new[] { '\n' }, System.StringSplitOptions.RemoveEmptyEntries));
-            Debug.Log($"{classNamesFromFile.Count}개의 클래스를 classes.txt에서 불러왔습니다.");
-            GenerateClassListUI(classNamesFromFile);
-        } else {
-            // 파일이 없으면 기본 클래스 목록으로 UI 생성함
-            GenerateClassListUI(initialClassNames);
-        }
-        
+        PlayerPrefs.SetString("LastOpenedDirectory", folderPath);
+        PlayerPrefs.Save();
+    
+        // 이미지 파일 목록부터 먼저 가져옴
         imagePathsInFolder = new List<string>();
         var entries = FileBrowserHelpers.GetEntriesInDirectory(folderPath, false);
         var imageExtensions = new List<string> { ".jpg", ".jpeg", ".png" };
-        
         foreach (var entry in entries) {
-            if (!entry.IsDirectory) {
-                string extension = FileBrowserHelpers.GetFilename(entry.Path).ToLower();
-                if (imageExtensions.Any(ext => extension.EndsWith(ext))) {
-                    imagePathsInFolder.Add(entry.Path);
-                }
+            if (!entry.IsDirectory && imageExtensions.Any(ext => FileBrowserHelpers.GetFilename(entry.Path).ToLower().EndsWith(ext))) {
+                imagePathsInFolder.Add(entry.Path);
             }
         }
         
+        // 이미지 목록이 성공적으로 로드된 경우에만 클래스 목록을 처리함
         if (imagePathsInFolder.Count > 0) {
+            
+            // classes.txt를 읽어 마스터 리스트를 업데이트함
+            string classesFilePath = Path.Combine(folderPath, "classes.txt");
+            if (FileBrowserHelpers.FileExists(classesFilePath)) {
+                string content = FileBrowserHelpers.ReadTextFromFile(classesFilePath);
+                activeClassNames = new List<string>(content.Split(new[] { '\n' }, System.StringSplitOptions.RemoveEmptyEntries));
+                Debug.Log($"{activeClassNames.Count}개의 클래스를 classes.txt에서 불러왔습니다.");
+            } else {
+                // classes.txt가 없으면, 현재 UI에 있는 클래스 목록을 사용함
+                SyncActiveClassesWithUI();
+            }
+            
+            // 변경된 마스터 리스트로 UI와 PlayerPrefs를 모두 동기화함
+            SyncUIToActiveClasses();
+            SaveActiveClassesToPrefs();
+            
+            // 첫 번째 이미지를 로드함
             currentImageIndex = 0;
             LoadImageAtIndex(currentImageIndex);
         } else {
@@ -267,9 +380,8 @@ public class UIManager : MonoBehaviour
             imageDisplayArea.texture = null;
             fileNameText.text = "No images found in the selected folder.";
         }
-        
+    
         UpdateNavigationButtons();
-        
     }
 
     // 지정된 인덱스의 이미지를 화면에 로드하는 함수
@@ -363,24 +475,21 @@ public class UIManager : MonoBehaviour
     }
 
     // 저장된 박스 UI를 화면에 생성함
-    private void ShowSavedBox(BoundingBoxData boxData)
-    {
+    private void ShowSavedBox(BoundingBoxData boxData) {
         GameObject boxObject = Instantiate(savedBoxPrefab, boxParent);
-        
-        // SavedBoxUI 스크립트 설정
         SavedBoxUI boxUI = boxObject.GetComponent<SavedBoxUI>();
         boxUI.Setup(boxData, this);
-        boxUI.SetSelectionState(false); // 초기 상태는 선택 안됨
+        boxUI.SetSelectionState(false);
         
         RectTransform rectTransform = boxObject.GetComponent<RectTransform>();
         rectTransform.localPosition = boxData.rect.position;
         rectTransform.sizeDelta = boxData.rect.size;
+        
         TextMeshProUGUI classNameText = boxObject.GetComponentInChildren<TextMeshProUGUI>();
         
         if (classNameText != null) {
-            List<string> currentClassNames = GetCurrentClassNamesFromUI();
-            if (boxData.classId < currentClassNames.Count) {
-                classNameText.text = currentClassNames[boxData.classId];
+            if (boxData.classId >= 0 && boxData.classId < activeClassNames.Count) {
+                classNameText.text = activeClassNames[boxData.classId];
             }
         }
     }
@@ -401,96 +510,37 @@ public class UIManager : MonoBehaviour
         }
     }
     
-    // public void OnClick_Save() {
-    //     if (currentImageIndex < 0 || string.IsNullOrEmpty(directoryPathText.text)) return;
-    //     
-    //     // classes.txt 파일 저장(labelimg와의 호환을 위함)
-    //     List<string> currentClassNames = GetCurrentClassNamesFromUI();
-    //     string classesFilePath = Path.Combine(directoryPathText.text, "classes.txt");
-    //     string classesFileContent = string.Join("\n", currentClassNames);
-    //     FileBrowserHelpers.WriteTextToFile(classesFilePath, classesFileContent);
-    //     Debug.Log($"classes.txt 저장/업데이트 완료: {classesFilePath}");
-    //
-    //     // 바운딩 박스 저장
-    //     string imagePath = imagePathsInFolder[currentImageIndex];
-    //     string outputPath = Path.ChangeExtension(imagePath, ".txt");
-    //     List<string> yoloLines = new List<string>();
-    //     float imageWidth = imageDisplayArea.texture.width;
-    //     float imageHeight = imageDisplayArea.texture.height;
-    //
-    //     foreach (var boxData in currentImageLabels) {
-    //         float xCenter = (boxData.rect.x + imageWidth / 2) / imageWidth;
-    //         float yCenter = (-boxData.rect.y + imageHeight / 2) / imageHeight;
-    //         float width = boxData.rect.width / imageWidth;
-    //         float height = boxData.rect.height / imageHeight;
-    //
-    //         yoloLines.Add(string.Format(System.Globalization.CultureInfo.InvariantCulture, 
-    //             "{0} {1:F6} {2:F6} {3:F6} {4:F6}", 
-    //             boxData.classId, xCenter, yCenter, width, height));
-    //     }
-    //
-    //     string fileContent = string.Join("\n", yoloLines);
-    //     FileBrowserHelpers.WriteTextToFile(outputPath, fileContent);
-    //     Debug.Log($"라벨 저장 완료: {outputPath}");
-    // }
     
-    // UIManager.cs의 OnClick_Save 함수를 아래 내용으로 완전히 교체하세요.
-
-    public void OnClick_Save(){
-        if (currentImageIndex < 0 || string.IsNullOrEmpty(directoryPathText.text)) return;
-
-        string currentDirectory = directoryPathText.text;
-
-        List<string> currentClassNames = GetCurrentClassNamesFromUI();
-        string classesFilePath = Path.Combine(currentDirectory, "classes.txt");
-        if (FileBrowserHelpers.FileExists(classesFilePath)) {
-            FileBrowserHelpers.DeleteFile(classesFilePath);
-        }
-        
-        string createdClassesPath = FileBrowserHelpers.CreateFileInDirectory(currentDirectory, "classes.txt");
-        if (createdClassesPath != null) {
-            string classesFileContent = string.Join("\n", currentClassNames);
-            FileBrowserHelpers.WriteTextToFile(createdClassesPath, classesFileContent);
-            Debug.Log($"classes.txt 저장/업데이트 완료: {createdClassesPath}");
-        } else {
-            Debug.LogError("classes.txt 파일을 생성할 수 없습니다.");
+    public void OnClick_Save() {
+        if (currentImageIndex < 0 || string.IsNullOrEmpty(directoryPathText.text)) {
+            Debug.LogWarning("저장할 폴더나 이미지가 선택되지 않았습니다.");
+            return;
         }
 
-        string imagePath = imagePathsInFolder[currentImageIndex];
+        // 저장 직전, UI에 입력된 최신 클래스 이름을 마스터 리스트로 가져옴
+        SyncActiveClassesWithUI();
         
-        string imageFileName = FileBrowserHelpers.GetFilename(imagePath);
-        string yoloFileName = Path.GetFileNameWithoutExtension(imageFileName) + ".txt";
+        // 현재 마스터 리스트를 기반으로 classes.txt를 저장(덮어쓰기)함
+        SaveClassesToTxtFile();
 
-        string outputPath = Path.Combine(currentDirectory, yoloFileName);
+        // 현재 마스터 리스트를 기반으로 PlayerPrefs를 업데이트함
+        SaveActiveClassesToPrefs();
         
-        if (FileBrowserHelpers.FileExists(outputPath)) {
-            FileBrowserHelpers.DeleteFile(outputPath);
-        }
-        
-        string createdOutputPath = FileBrowserHelpers.CreateFileInDirectory(currentDirectory, yoloFileName);
-        if (createdOutputPath != null) {
-            List<string> yoloLines = new List<string>();
-            float imageWidth = imageDisplayArea.texture.width;
-            float imageHeight = imageDisplayArea.texture.height;
-
-            foreach (var boxData in currentImageLabels) {
-                float xCenter = (boxData.rect.x + imageWidth / 2) / imageWidth;
-                float yCenter = (-boxData.rect.y + imageHeight / 2) / imageHeight;
-                float width = boxData.rect.width / imageWidth;
-                float height = boxData.rect.height / imageHeight;
-
-                yoloLines.Add(string.Format(System.Globalization.CultureInfo.InvariantCulture,
-                    "{0} {1:F6} {2:F6} {3:F6} {4:F6}",
-                    boxData.classId, xCenter, yCenter, width, height));
+        // 현재 이미지의 YOLO 라벨 파일을 저장함
+        SaveYoloLabelsToTxtFile();
+    }
+    
+    private void FindAndDeleteFileInDirectory(string directoryPath, string filename) {
+        var entries = FileBrowserHelpers.GetEntriesInDirectory(directoryPath, false);
+        foreach (var entry in entries) {
+            if (!entry.IsDirectory && FileBrowserHelpers.GetFilename(entry.Path) == filename) {
+                FileBrowserHelpers.DeleteFile(entry.Path);
+                Debug.Log($"덮어쓰기: 기존 파일 '{filename}' 삭제 완료.");
+                return; // 파일을 찾아서 삭제했으면 함수 종료함
             }
-
-            string fileContent = string.Join("\n", yoloLines);
-            FileBrowserHelpers.WriteTextToFile(createdOutputPath, fileContent);
-            Debug.Log($"라벨 저장 완료: {createdOutputPath}");
-        } else {
-            Debug.LogError($"{yoloFileName} 파일을 생성할 수 없습니다.");
         }
     }
+    
     
     private void LoadLabelsForImage(string imagePath) {
         string labelPath = System.IO.Path.ChangeExtension(imagePath, ".txt");
@@ -533,6 +583,20 @@ public class UIManager : MonoBehaviour
         
         Debug.Log($"{lines.Length}개의 라벨을 불러왔습니다: {labelPath}");
     }
-
+    
+    private void SaveClassesToPrefs() {
+        
+        // UI에서 최신 클래스 이름 목록을 가져옴
+        List<string> currentClassNames = GetCurrentClassNamesFromUI();
+        
+        // 클래스 이름을 하나의 문자열로 합침 (구분자로 | 사용)
+        string classesString = string.Join("|", currentClassNames);
+    
+        // PlayerPrefs에 저장하고 즉시 디스크에 반영함
+        PlayerPrefs.SetString("SavedClasses", classesString);
+        PlayerPrefs.Save();
+    
+        Debug.Log($"PlayerPrefs에 클래스 저장 완료: {classesString}");
+    }
 
 }

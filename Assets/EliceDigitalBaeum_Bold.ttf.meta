@@ -10,7 +10,8 @@ TrueTypeFontImporter:
   includeFontData: 1
   fontNames:
   - Elice DigitalBaeum
-  fallbackFontReferences: []
+  fallbackFontReferences:
+  - {fileID: 12800000, guid: 323c71e4149370d42b4d1a2847948efe, type: 3}
   customCharacters: 
   fontRenderingMode: 0
   ascentCalculationMode: 1

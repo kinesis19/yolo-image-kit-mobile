@@ -31,6 +31,10 @@ public class UIManager : MonoBehaviour
     public Button addClassButton;
     public Button deleteClassButton;
     
+    [Header("Toggles")]
+    public Toggle autoSaveToggle;
+    public Toggle autoNextToggle;
+    
     [Header("Drawing")]
     public RectTransform drawingBoxVisual; // UI 준비 단계에서 만든 그리기용 UI
     public GameObject savedBoxPrefab; // UI 준비 단계에서 만든 저장된 box prefabs
@@ -327,14 +331,15 @@ public class UIManager : MonoBehaviour
     }
 
     public void OnClick_NextImage() {
+        
         if (imagePathsInFolder == null || imagePathsInFolder.Count == 0) return;
 
-        currentImageIndex++;
-        // 인덱스가 리스트 범위를 벗어나면 첫 이미지로 순환함
-        if (currentImageIndex >= imagePathsInFolder.Count) {
-            currentImageIndex = 0;
+        if (currentImageIndex >= imagePathsInFolder.Count - 1) {
+            Debug.Log("마지막 이미지입니다.");
+            return; 
         }
 
+        currentImageIndex++;
         LoadImageAtIndex(currentImageIndex);
     }
     
@@ -460,6 +465,26 @@ public class UIManager : MonoBehaviour
     }
 
     // 그리기 완료 (DrawingHandler가 호출)
+    // public void FinishDrawing(Vector2 screenPosition) {
+    //     if (!isDrawing) return;
+    //
+    //     isDrawing = false;
+    //     drawingBoxVisual.gameObject.SetActive(false);
+    //
+    //     Rect finalRect = new Rect(drawingBoxVisual.localPosition, drawingBoxVisual.sizeDelta);
+    //     if (finalRect.width < 10 || finalRect.height < 10) return;
+    //
+    //     BoundingBoxData newBox = new BoundingBoxData {
+    //         rect = finalRect,
+    //         classId = currentSelectedClassId
+    //     };
+    //     currentImageLabels.Add(newBox);
+    //     
+    //     Debug.Log($"박스 저장됨: ClassID={newBox.classId}, Rect={newBox.rect}");
+    //     
+    //     ShowSavedBox(newBox);
+    // }
+    
     public void FinishDrawing(Vector2 screenPosition) {
         if (!isDrawing) return;
 
@@ -473,11 +498,21 @@ public class UIManager : MonoBehaviour
             rect = finalRect,
             classId = currentSelectedClassId
         };
+        
         currentImageLabels.Add(newBox);
-        
+    
         Debug.Log($"박스 저장됨: ClassID={newBox.classId}, Rect={newBox.rect}");
-        
+    
         ShowSavedBox(newBox);
+    
+        if (autoSaveToggle.isOn) {
+            OnClick_Save();
+
+            if (autoNextToggle.isOn) {
+                OnClick_NextImage();
+            }
+        }
+        
     }
 
     // 저장된 박스 UI를 화면에 생성함

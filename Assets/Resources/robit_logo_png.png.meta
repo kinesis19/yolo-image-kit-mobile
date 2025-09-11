@@ -1,0 +1,780 @@
+fileFormatVersion: 2
+guid: bd44a87b16665fa449f55bc3a0b8d286
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 6979641814100893473
+    second: robit_logo_png_0
+  - first:
+      213: 8183669954271799081
+    second: robit_logo_png_1
+  - first:
+      213: -2050380213682739314
+    second: robit_logo_png_2
+  - first:
+      213: 6296294658843608970
+    second: robit_logo_png_3
+  - first:
+      213: -96127242108713767
+    second: robit_logo_png_4
+  - first:
+      213: 4254231783930431711
+    second: robit_logo_png_5
+  - first:
+      213: 5608636709183371265
+    second: robit_logo_png_6
+  - first:
+      213: 8380318897351519336
+    second: robit_logo_png_7
+  - first:
+      213: 5680734589521915311
+    second: robit_logo_png_8
+  - first:
+      213: -1083307612883985984
+    second: robit_logo_png_9
+  - first:
+      213: 4192077560131790574
+    second: robit_logo_png_10
+  - first:
+      213: 8715102852732670285
+    second: robit_logo_png_11
+  - first:
+      213: -8208683403027412507
+    second: robit_logo_png_12
+  - first:
+      213: 4704148088737567749
+    second: robit_logo_png_13
+  - first:
+      213: 4315394955704884988
+    second: robit_logo_png_14
+  - first:
+      213: -5258446010609332947
+    second: robit_logo_png_15
+  - first:
+      213: 7290832629337572792
+    second: robit_logo_png_16
+  - first:
+      213: -1445073217874208011
+    second: robit_logo_png_17
+  - first:
+      213: -2758168729011844615
+    second: robit_logo_png_18
+  - first:
+      213: -2082712323535379455
+    second: robit_logo_png_19
+  - first:
+      213: 1742189163398055421
+    second: robit_logo_png_20
+  - first:
+      213: -2523912761050020138
+    second: robit_logo_png_21
+  - first:
+      213: 8277108335464526394
+    second: robit_logo_png_22
+  - first:
+      213: 7579639636315751337
+    second: robit_logo_png_23
+  - first:
+      213: -8638959260798857773
+    second: robit_logo_png_24
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: robit_logo_png_0
+      rect:
+        serializedVersion: 2
+        x: 28
+        y: 141
+        width: 199
+        height: 214
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 12f52fc004bacd060800000000000000
+      internalID: 6979641814100893473
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: robit_logo_png_1
+      rect:
+        serializedVersion: 2
+        x: 233
+        y: 139
+        width: 224
+        height: 219
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9276867e67c329170800000000000000
+      internalID: 8183669954271799081
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: robit_logo_png_2
+      rect:
+        serializedVersion: 2
+        x: 501
+        y: 289
+        width: 59
+        height: 41
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e8763fc1f069b83e0800000000000000
+      internalID: -2050380213682739314
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: robit_logo_png_3
+      rect:
+        serializedVersion: 2
+        x: 563
+        y: 139
+        width: 197
+        height: 216
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a87009d02aee06750800000000000000
+      internalID: 6296294658843608970
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: robit_logo_png_4
+      rect:
+        serializedVersion: 2
+        x: 766
+        y: 141
+        width: 99
+        height: 214
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9d44fd858cc7aaef0800000000000000
+      internalID: -96127242108713767
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: robit_logo_png_5
+      rect:
+        serializedVersion: 2
+        x: 880
+        y: 141
+        width: 187
+        height: 214
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fd8895184411a0b30800000000000000
+      internalID: 4254231783930431711
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: robit_logo_png_6
+      rect:
+        serializedVersion: 2
+        x: 464
+        y: 139
+        width: 57
+        height: 44
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 10837150f51e5dd40800000000000000
+      internalID: 5608636709183371265
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: robit_logo_png_7
+      rect:
+        serializedVersion: 2
+        x: 31
+        y: 67
+        width: 41
+        height: 58
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 86c6125e2afdc4470800000000000000
+      internalID: 8380318897351519336
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: robit_logo_png_8
+      rect:
+        serializedVersion: 2
+        x: 80
+        y: 67
+        width: 50
+        height: 60
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fad6ab7e20606de40800000000000000
+      internalID: 5680734589521915311
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: robit_logo_png_9
+      rect:
+        serializedVersion: 2
+        x: 139
+        y: 67
+        width: 41
+        height: 58
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0c9d297377157f0f0800000000000000
+      internalID: -1083307612883985984
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: robit_logo_png_10
+      rect:
+        serializedVersion: 2
+        x: 189
+        y: 67
+        width: 49
+        height: 60
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ee6aa8294504d2a30800000000000000
+      internalID: 4192077560131790574
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: robit_logo_png_11
+      rect:
+        serializedVersion: 2
+        x: 245
+        y: 67
+        width: 43
+        height: 58
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d41df16bed342f870800000000000000
+      internalID: 8715102852732670285
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: robit_logo_png_12
+      rect:
+        serializedVersion: 2
+        x: 319
+        y: 67
+        width: 38
+        height: 60
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5e908e8bfe5e41e80800000000000000
+      internalID: -8208683403027412507
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: robit_logo_png_13
+      rect:
+        serializedVersion: 2
+        x: 367
+        y: 67
+        width: 40
+        height: 58
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 504190853cd784140800000000000000
+      internalID: 4704148088737567749
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: robit_logo_png_14
+      rect:
+        serializedVersion: 2
+        x: 416
+        y: 67
+        width: 50
+        height: 60
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cfe5d4829dc53eb30800000000000000
+      internalID: 4315394955704884988
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: robit_logo_png_15
+      rect:
+        serializedVersion: 2
+        x: 477
+        y: 67
+        width: 41
+        height: 58
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d2d8f0bb63f3607b0800000000000000
+      internalID: -5258446010609332947
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: robit_logo_png_16
+      rect:
+        serializedVersion: 2
+        x: 525
+        y: 67
+        width: 42
+        height: 59
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8b54e7cd5ad3e2560800000000000000
+      internalID: 7290832629337572792
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: robit_logo_png_17
+      rect:
+        serializedVersion: 2
+        x: 597
+        y: 67
+        width: 48
+        height: 60
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5fa5d2e809112fbe0800000000000000
+      internalID: -1445073217874208011
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: robit_logo_png_18
+      rect:
+        serializedVersion: 2
+        x: 655
+        y: 67
+        width: 46
+        height: 58
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9f988a4872409b9d0800000000000000
+      internalID: -2758168729011844615
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: robit_logo_png_19
+      rect:
+        serializedVersion: 2
+        x: 710
+        y: 67
+        width: 55
+        height: 58
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 104685a2d28b813e0800000000000000
+      internalID: -2082712323535379455
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: robit_logo_png_20
+      rect:
+        serializedVersion: 2
+        x: 780
+        y: 67
+        width: 35
+        height: 58
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: df540e740df7d2810800000000000000
+      internalID: 1742189163398055421
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: robit_logo_png_21
+      rect:
+        serializedVersion: 2
+        x: 846
+        y: 67
+        width: 42
+        height: 58
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6d6c98157b249fcd0800000000000000
+      internalID: -2523912761050020138
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: robit_logo_png_22
+      rect:
+        serializedVersion: 2
+        x: 896
+        y: 67
+        width: 36
+        height: 58
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a32b9c65d223ed270800000000000000
+      internalID: 8277108335464526394
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: robit_logo_png_23
+      rect:
+        serializedVersion: 2
+        x: 941
+        y: 67
+        width: 47
+        height: 58
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9a34210371a403960800000000000000
+      internalID: 7579639636315751337
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: robit_logo_png_24
+      rect:
+        serializedVersion: 2
+        x: 996
+        y: 67
+        width: 59
+        height: 58
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3dd430fc2504c1880800000000000000
+      internalID: -8638959260798857773
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      robit_logo_png_0: 6979641814100893473
+      robit_logo_png_1: 8183669954271799081
+      robit_logo_png_10: 4192077560131790574
+      robit_logo_png_11: 8715102852732670285
+      robit_logo_png_12: -8208683403027412507
+      robit_logo_png_13: 4704148088737567749
+      robit_logo_png_14: 4315394955704884988
+      robit_logo_png_15: -5258446010609332947
+      robit_logo_png_16: 7290832629337572792
+      robit_logo_png_17: -1445073217874208011
+      robit_logo_png_18: -2758168729011844615
+      robit_logo_png_19: -2082712323535379455
+      robit_logo_png_2: -2050380213682739314
+      robit_logo_png_20: 1742189163398055421
+      robit_logo_png_21: -2523912761050020138
+      robit_logo_png_22: 8277108335464526394
+      robit_logo_png_23: 7579639636315751337
+      robit_logo_png_24: -8638959260798857773
+      robit_logo_png_3: 6296294658843608970
+      robit_logo_png_4: -96127242108713767
+      robit_logo_png_5: 4254231783930431711
+      robit_logo_png_6: 5608636709183371265
+      robit_logo_png_7: 8380318897351519336
+      robit_logo_png_8: 5680734589521915311
+      robit_logo_png_9: -1083307612883985984
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

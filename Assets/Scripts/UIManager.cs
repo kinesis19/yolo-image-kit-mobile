@@ -456,37 +456,26 @@ public class UIManager : MonoBehaviour
 
         Vector2 currentLocalPosition;
         RectTransformUtility.ScreenPointToLocalPointInRectangle(boxParent, screenPosition, null, out currentLocalPosition);
-        
+
+        Rect parentRect = boxParent.rect;
+    
+        // 현재 포인터의 로컬 좌표가 부모의 경계를 벗어나지 않도록 제한함
+        currentLocalPosition.x = Mathf.Clamp(currentLocalPosition.x, parentRect.xMin, parentRect.xMax);
+        currentLocalPosition.y = Mathf.Clamp(currentLocalPosition.y, parentRect.yMin, parentRect.yMax);
+    
+        // 제한된 좌표를 기준으로 사각형의 위치와 크기를 계산함
         Vector2 halfSize = (currentLocalPosition - startDragPosition) * 0.5f;
         Vector2 center = startDragPosition + halfSize;
-        
+    
         drawingBoxVisual.localPosition = center;
         drawingBoxVisual.sizeDelta = new Vector2(Mathf.Abs(halfSize.x * 2), Mathf.Abs(halfSize.y * 2));
     }
 
-    // 그리기 완료 (DrawingHandler가 호출)
-    // public void FinishDrawing(Vector2 screenPosition) {
-    //     if (!isDrawing) return;
-    //
-    //     isDrawing = false;
-    //     drawingBoxVisual.gameObject.SetActive(false);
-    //
-    //     Rect finalRect = new Rect(drawingBoxVisual.localPosition, drawingBoxVisual.sizeDelta);
-    //     if (finalRect.width < 10 || finalRect.height < 10) return;
-    //
-    //     BoundingBoxData newBox = new BoundingBoxData {
-    //         rect = finalRect,
-    //         classId = currentSelectedClassId
-    //     };
-    //     currentImageLabels.Add(newBox);
-    //     
-    //     Debug.Log($"박스 저장됨: ClassID={newBox.classId}, Rect={newBox.rect}");
-    //     
-    //     ShowSavedBox(newBox);
-    // }
-    
-    public void FinishDrawing(Vector2 screenPosition) {
+    public void FinishDrawing(Vector2 screenPosition)
+    {
         if (!isDrawing) return;
+
+        UpdateDrawing(screenPosition);
 
         isDrawing = false;
         drawingBoxVisual.gameObject.SetActive(false);
@@ -498,13 +487,13 @@ public class UIManager : MonoBehaviour
             rect = finalRect,
             classId = currentSelectedClassId
         };
-        
+    
         currentImageLabels.Add(newBox);
-    
+
         Debug.Log($"박스 저장됨: ClassID={newBox.classId}, Rect={newBox.rect}");
-    
+
         ShowSavedBox(newBox);
-    
+
         if (autoSaveToggle.isOn) {
             OnClick_Save();
 
@@ -512,7 +501,6 @@ public class UIManager : MonoBehaviour
                 OnClick_NextImage();
             }
         }
-        
     }
 
     // 저장된 박스 UI를 화면에 생성함

@@ -53,6 +53,8 @@ public class UIManager : MonoBehaviour
     // 박스 삭제 기능을 위한 변수
     private SavedBoxUI currentlySelectedBox;
     
+    private string fullDirectoryPath = "";
+    
     
     void Start() {
         openDirectoryButton.onClick.AddListener(OnClick_OpenDirectory);
@@ -156,7 +158,7 @@ public class UIManager : MonoBehaviour
     }
     
     private void SaveClassesToTxtFile() {
-        string currentDirectory = directoryPathText.text;
+        string currentDirectory = fullDirectoryPath;
         string filename = "classes.txt";
 
         // 덮어쓰기 로직 호출
@@ -173,7 +175,7 @@ public class UIManager : MonoBehaviour
     }
     
     private void SaveYoloLabelsToTxtFile() {
-        string currentDirectory = directoryPathText.text;
+        string currentDirectory = fullDirectoryPath;
         string imagePath = imagePathsInFolder[currentImageIndex];
         string imageFileName = FileBrowserHelpers.GetFilename(imagePath);
         string yoloFileName = Path.GetFileNameWithoutExtension(imageFileName) + ".txt";
@@ -341,9 +343,8 @@ public class UIManager : MonoBehaviour
         Debug.Log("선택된 폴더: " + folderPath);
         directoryPathText.text = SimpleFileBrowser.FileBrowserHelpers.GetFilename(folderPath);
         
-        
         // temp
-        string fullDirectoryPath = folderPath;
+        fullDirectoryPath = folderPath;
         
         PlayerPrefs.SetString("LastOpenedDirectory", folderPath);
         PlayerPrefs.Save();
@@ -497,6 +498,7 @@ public class UIManager : MonoBehaviour
                 classNameText.text = activeClassNames[boxData.classId];
             }
         }
+        
     }
     
     private void ClearAllBoxes() {
@@ -517,7 +519,7 @@ public class UIManager : MonoBehaviour
     
     
     public void OnClick_Save() {
-        if (currentImageIndex < 0 || string.IsNullOrEmpty(directoryPathText.text)) {
+        if (currentImageIndex < 0 || string.IsNullOrEmpty(fullDirectoryPath)) {
             Debug.LogWarning("저장할 폴더나 이미지가 선택되지 않았습니다.");
             return;
         }
@@ -536,6 +538,8 @@ public class UIManager : MonoBehaviour
     }
     
     private void FindAndDeleteFileInDirectory(string directoryPath, string filename) {
+        if (string.IsNullOrEmpty(directoryPath)) return;
+        
         var entries = FileBrowserHelpers.GetEntriesInDirectory(directoryPath, false);
         foreach (var entry in entries) {
             if (!entry.IsDirectory && FileBrowserHelpers.GetFilename(entry.Path) == filename) {

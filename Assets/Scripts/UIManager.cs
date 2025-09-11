@@ -339,7 +339,12 @@ public class UIManager : MonoBehaviour
     
     private void OnFolderSelected(string folderPath) {
         Debug.Log("선택된 폴더: " + folderPath);
-        directoryPathText.text = folderPath;
+        directoryPathText.text = SimpleFileBrowser.FileBrowserHelpers.GetFilename(folderPath);
+        
+        
+        // temp
+        string fullDirectoryPath = folderPath;
+        
         PlayerPrefs.SetString("LastOpenedDirectory", folderPath);
         PlayerPrefs.Save();
     

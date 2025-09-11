@@ -66,7 +66,31 @@ public class UIManager : MonoBehaviour
         UpdateNavigationButtons();
         GenerateClassListUI(initialClassNames);;
         deleteBoxButton.interactable = false;
+        
+#if UNITY_ANDROID
+        RequestStoragePermission();
+#endif
     }
+    
+#if UNITY_ANDROID
+    private void RequestStoragePermission() {
+        // CheckPermission()은 bool 값을 반환합니다. true이면 권한이 이미 있는 것임
+        if (SimpleFileBrowser.FileBrowser.CheckPermission()) {
+            Debug.Log("저장소 권한이 이미 부여되어 있습니다.");
+            return;
+        }
+
+        // 권한이 없다면(false) 비동기적으로 요청함
+        SimpleFileBrowser.FileBrowser.RequestPermissionAsync((permission) => {
+            // 요청 결과는 Permission enum 값으로 돌아오는 것임
+            if (permission == SimpleFileBrowser.FileBrowser.Permission.Granted) {
+                Debug.Log("저장소 권한이 성공적으로 부여되었습니다.");
+            } else {
+                Debug.LogWarning("저장소 권한 부여가 거부되었습니다.");
+            }
+        });
+    }
+#endif
     
     public void OnClick_AddClass()
     {
@@ -377,37 +401,95 @@ public class UIManager : MonoBehaviour
         }
     }
     
-    public void OnClick_Save() {
+    // public void OnClick_Save() {
+    //     if (currentImageIndex < 0 || string.IsNullOrEmpty(directoryPathText.text)) return;
+    //     
+    //     // classes.txt 파일 저장(labelimg와의 호환을 위함)
+    //     List<string> currentClassNames = GetCurrentClassNamesFromUI();
+    //     string classesFilePath = Path.Combine(directoryPathText.text, "classes.txt");
+    //     string classesFileContent = string.Join("\n", currentClassNames);
+    //     FileBrowserHelpers.WriteTextToFile(classesFilePath, classesFileContent);
+    //     Debug.Log($"classes.txt 저장/업데이트 완료: {classesFilePath}");
+    //
+    //     // 바운딩 박스 저장
+    //     string imagePath = imagePathsInFolder[currentImageIndex];
+    //     string outputPath = Path.ChangeExtension(imagePath, ".txt");
+    //     List<string> yoloLines = new List<string>();
+    //     float imageWidth = imageDisplayArea.texture.width;
+    //     float imageHeight = imageDisplayArea.texture.height;
+    //
+    //     foreach (var boxData in currentImageLabels) {
+    //         float xCenter = (boxData.rect.x + imageWidth / 2) / imageWidth;
+    //         float yCenter = (-boxData.rect.y + imageHeight / 2) / imageHeight;
+    //         float width = boxData.rect.width / imageWidth;
+    //         float height = boxData.rect.height / imageHeight;
+    //
+    //         yoloLines.Add(string.Format(System.Globalization.CultureInfo.InvariantCulture, 
+    //             "{0} {1:F6} {2:F6} {3:F6} {4:F6}", 
+    //             boxData.classId, xCenter, yCenter, width, height));
+    //     }
+    //
+    //     string fileContent = string.Join("\n", yoloLines);
+    //     FileBrowserHelpers.WriteTextToFile(outputPath, fileContent);
+    //     Debug.Log($"라벨 저장 완료: {outputPath}");
+    // }
+    
+    // UIManager.cs의 OnClick_Save 함수를 아래 내용으로 완전히 교체하세요.
+
+    public void OnClick_Save(){
         if (currentImageIndex < 0 || string.IsNullOrEmpty(directoryPathText.text)) return;
-        
-        // classes.txt 파일 저장(labelimg와의 호환을 위함)
+
+        string currentDirectory = directoryPathText.text;
+
         List<string> currentClassNames = GetCurrentClassNamesFromUI();
-        string classesFilePath = Path.Combine(directoryPathText.text, "classes.txt");
-        string classesFileContent = string.Join("\n", currentClassNames);
-        FileBrowserHelpers.WriteTextToFile(classesFilePath, classesFileContent);
-        Debug.Log($"classes.txt 저장/업데이트 완료: {classesFilePath}");
-
-        // 바운딩 박스 저장
-        string imagePath = imagePathsInFolder[currentImageIndex];
-        string outputPath = Path.ChangeExtension(imagePath, ".txt");
-        List<string> yoloLines = new List<string>();
-        float imageWidth = imageDisplayArea.texture.width;
-        float imageHeight = imageDisplayArea.texture.height;
-
-        foreach (var boxData in currentImageLabels) {
-            float xCenter = (boxData.rect.x + imageWidth / 2) / imageWidth;
-            float yCenter = (-boxData.rect.y + imageHeight / 2) / imageHeight;
-            float width = boxData.rect.width / imageWidth;
-            float height = boxData.rect.height / imageHeight;
-
-            yoloLines.Add(string.Format(System.Globalization.CultureInfo.InvariantCulture, 
-                "{0} {1:F6} {2:F6} {3:F6} {4:F6}", 
-                boxData.classId, xCenter, yCenter, width, height));
+        string classesFilePath = Path.Combine(currentDirectory, "classes.txt");
+        if (FileBrowserHelpers.FileExists(classesFilePath)) {
+            FileBrowserHelpers.DeleteFile(classesFilePath);
+        }
+        
+        string createdClassesPath = FileBrowserHelpers.CreateFileInDirectory(currentDirectory, "classes.txt");
+        if (createdClassesPath != null) {
+            string classesFileContent = string.Join("\n", currentClassNames);
+            FileBrowserHelpers.WriteTextToFile(createdClassesPath, classesFileContent);
+            Debug.Log($"classes.txt 저장/업데이트 완료: {createdClassesPath}");
+        } else {
+            Debug.LogError("classes.txt 파일을 생성할 수 없습니다.");
         }
 
-        string fileContent = string.Join("\n", yoloLines);
-        FileBrowserHelpers.WriteTextToFile(outputPath, fileContent);
-        Debug.Log($"라벨 저장 완료: {outputPath}");
+        string imagePath = imagePathsInFolder[currentImageIndex];
+        
+        string imageFileName = FileBrowserHelpers.GetFilename(imagePath);
+        string yoloFileName = Path.GetFileNameWithoutExtension(imageFileName) + ".txt";
+
+        string outputPath = Path.Combine(currentDirectory, yoloFileName);
+        
+        if (FileBrowserHelpers.FileExists(outputPath)) {
+            FileBrowserHelpers.DeleteFile(outputPath);
+        }
+        
+        string createdOutputPath = FileBrowserHelpers.CreateFileInDirectory(currentDirectory, yoloFileName);
+        if (createdOutputPath != null) {
+            List<string> yoloLines = new List<string>();
+            float imageWidth = imageDisplayArea.texture.width;
+            float imageHeight = imageDisplayArea.texture.height;
+
+            foreach (var boxData in currentImageLabels) {
+                float xCenter = (boxData.rect.x + imageWidth / 2) / imageWidth;
+                float yCenter = (-boxData.rect.y + imageHeight / 2) / imageHeight;
+                float width = boxData.rect.width / imageWidth;
+                float height = boxData.rect.height / imageHeight;
+
+                yoloLines.Add(string.Format(System.Globalization.CultureInfo.InvariantCulture,
+                    "{0} {1:F6} {2:F6} {3:F6} {4:F6}",
+                    boxData.classId, xCenter, yCenter, width, height));
+            }
+
+            string fileContent = string.Join("\n", yoloLines);
+            FileBrowserHelpers.WriteTextToFile(createdOutputPath, fileContent);
+            Debug.Log($"라벨 저장 완료: {createdOutputPath}");
+        } else {
+            Debug.LogError($"{yoloFileName} 파일을 생성할 수 없습니다.");
+        }
     }
     
     private void LoadLabelsForImage(string imagePath) {
